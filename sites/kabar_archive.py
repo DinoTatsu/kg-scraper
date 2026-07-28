@@ -3,9 +3,11 @@ import re
 from scraper import Site, fetch, in_parallel
 
 
-class Kabar(Site):
-    """kg.archive.kabar.kg, the Kyrgyz feed of the national news agency's archive.
+class KabarArchive(Site):
+    """kg.archive.kabar.kg, the frozen Kyrgyz archive of the national news agency.
 
+    The agency's older Kyrgyz output, kept on its own host after the site moved;
+    everything published since lives on the live site that sites/kabar.py handles.
     A static archive whose articles live at /news/<slug>/ and whose only listings
     are the category pages at /cat/<name>/, paginated as /cat/<name>/page2 and on.
     There is no XML sitemap and no single all-news feed, so discovery walks every
@@ -15,7 +17,7 @@ class Kabar(Site):
     than once. The article body is div.post-content.
     """
 
-    name = "kabar.kg"
+    name = "kg.archive.kabar.kg"
     base_url = "https://kg.archive.kabar.kg"
     link_pattern = r"/news/[\w-]+/"
     title_selector = "h1.post-title"
@@ -64,4 +66,4 @@ class Kabar(Site):
         return 0
 
     def page_url(self, index):
-        raise NotImplementedError("kabar.kg is crawled from its category pages")
+        raise NotImplementedError("the kabar archive is crawled from its category pages")
