@@ -117,6 +117,15 @@ class Site:
     title_selector = "h1"
     body_selector = ""
 
+    def fetch(self, url, on_dead=None):
+        """Download one article, by default through the shared fetcher.
+
+        A site whose server rate-limits overrides this to pace itself and retry
+        the throttle, so a page held back for a moment is never mistaken for one
+        that is permanently gone.
+        """
+        return fetch(url, on_dead=on_dead)
+
     def page_url(self, index):
         """URL of list page `index`, counting from 0 at the newest."""
         raise NotImplementedError
@@ -208,7 +217,7 @@ def crawl(site, pages, threads):
     while pages is None or index < pages:
         size = batch_size if pages is None else min(batch_size, pages - index)
         page_urls = [site.page_url(index + offset) for offset in range(size)]
-        htmls = in_parallel(fetch, page_urls, threads)
+        htmls = in_parallel(site.fetch, page_urls, threads)
         found_before = len(from_pages)
         for html in htmls:
             for link in site.find_links(html):
@@ -371,7 +380,7 @@ def parse(site, threads, resume=True):
                     dead_file.flush()
 
             def parse_one(url):
-                html = fetch(url, on_dead=note_dead)
+                html = site.fetch(url, on_dead=note_dead)
                 return site.extract(url, html) if html else None
 
             def write(article):
